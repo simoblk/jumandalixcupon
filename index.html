@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahsan Product - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap');
+        body { background: #020617; color: white; font-family: 'Inter', sans-serif; direction: rtl; }
+        .glass { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="p-6">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center py-12">
+            <h1 class="text-6xl font-black text-emerald-500 mb-2">JUMANDALIX</h1>
+            <p class="text-slate-400">A7san taman f AliExpress, Amazon o eBay b l-Dirham</p>
+        </header>
+
+        <div class="glass p-6 rounded-3xl flex flex-col md:flex-row-reverse gap-4 mb-10">
+            <input type="text" id="pInput" placeholder="Kteb smiya dyal l-produit..." 
+                   class="flex-1 bg-slate-900 border border-slate-700 p-4 rounded-2xl outline-none focus:border-emerald-500 text-right">
+            <button onclick="scan()" class="bg-emerald-600 hover:bg-emerald-500 px-10 py-4 rounded-2xl font-black text-black transition-all">
+                QLLEB DABA
+            </button>
+        </div>
+
+        <div id="status" class="hidden text-center text-emerald-400 animate-pulse mb-8 font-bold">Jari l-ba7t...</div>
+        <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12"></div>
+
+        <div class="glass p-8 rounded-[2.5rem] border-t-4 border-emerald-500">
+            <h3 class="text-xl font-black mb-4">💬 Charek m3ana tajriba dyalk (CX)</h3>
+            <textarea id="cxInput" placeholder="Kifash jatk l-khedma dyalna?..." 
+                      class="w-full bg-slate-900/50 border border-slate-700 p-4 rounded-2xl outline-none focus:border-emerald-500 h-24 text-right"></textarea>
+            <button onclick="sendCX()" class="w-full bg-white text-black py-4 rounded-2xl font-black mt-4 hover:bg-slate-200">SIFET FEEDBACK</button>
+            <p id="cxStatus" class="text-center mt-2 text-sm font-bold"></p>
+        </div>
+    </div>
+
+    <script>
+        // DARORI: Bdel hada b Direct URL dyal Hugging Face
+        const API_URL = "https://your-username-jumandalixcupon.hf.space";
+
+        async function scan() {
+            const q = document.getElementById('pInput').value;
+            const resDiv = document.getElementById('results');
+            const status = document.getElementById('status');
+            if(!q) return;
+            status.classList.remove('hidden');
+            resDiv.innerHTML = "";
+
+            try {
+                const response = await fetch(`${API_URL}/api/search?q=${encodeURIComponent(q)}`);
+                const data = await response.json();
+                status.classList.add('hidden');
+
+                data.results.forEach(item => {
+                    resDiv.innerHTML += `
+                        <div class="glass p-6 rounded-3xl border-l-4 border-emerald-500">
+                            <h4 class="text-emerald-500 font-bold mb-1">${item.store}</h4>
+                            <div class="text-3xl font-black">${item.price} <span class="text-sm">MAD</span></div>
+                            <div class="mt-4 p-3 bg-slate-900/50 rounded-xl text-xs space-y-1">
+                                <p class="text-slate-400">📦 Diwana (Taqriban): <span class="text-white font-bold">${item.diwana} MAD</span></p>
+                                <p class="text-slate-400">⭐ Tiqa: <span class="text-white font-bold">${item.trust}</span></p>
+                            </div>
+                            <a href="${item.link}" target="_blank" class="block text-center bg-emerald-600 text-black py-2 rounded-xl mt-4 font-bold text-sm">CHRI DABA</a>
+                        </div>
+                    `;
+                });
+            } catch (e) {
+                status.classList.add('hidden');
+                resDiv.innerHTML = `<p class="col-span-full text-center text-red-500">Backend Offline. T-akad mn Hugging Face.</p>`;
+            }
+        }
+
+        async function sendCX() {
+            const msg = document.getElementById('cxInput').value;
+            const status = document.getElementById('cxStatus');
+            if(!msg) return;
+            try {
+                await fetch(`${API_URL}/api/feedback`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: msg})
+                });
+                status.innerText = "✅ Chokran 3la l-feedback dyalk!";
+                document.getElementById('cxInput').value = "";
+            } catch (e) { status.innerText = "❌ Error f l-ersal."; }
+        }
+    </script>
+</body>
+</html>
